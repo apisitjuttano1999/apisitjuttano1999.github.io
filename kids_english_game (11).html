@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kids English Game - เกมภาษาอังกฤษสำหรับเด็ก</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800;900&display=swap');
+        
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+        }
+
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(40px, -60px) scale(1.2); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 8s infinite ease-in-out; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.15);
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-indigo-100 relative overflow-x-hidden text-slate-800">
+    
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-indigo-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-50 animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[500px] h-[500px] bg-rose-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-50 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-[-20%] left-[10%] w-[500px] h-[500px] bg-amber-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-50 animate-blob animation-delay-4000"></div>
+        <div class="absolute inset-0 bg-white/40 backdrop-blur-[2px]"></div>
+    </div>
+
+    <main class="relative z-10 w-full min-h-screen flex flex-col pt-6 pb-12 overflow-y-auto">
+        
+        <div id="home-screen" class="screen active flex-col items-center justify-center min-h-[90vh] px-4 space-y-12">
+            <div class="text-center relative">
+                <div class="absolute -inset-4 bg-white/50 blur-2xl rounded-full z-0"></div>
+                <h1 class="relative z-10 text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 mb-6 drop-shadow-sm animate-float">
+                    Kids English
+                </h1>
+                <p class="relative z-10 text-2xl md:text-3xl text-slate-700 font-bold bg-white/90 backdrop-blur-md rounded-full px-8 py-3 inline-block shadow-lg border-2 border-white">
+                    สนุกกับภาษาอังกฤษ 🎈
+                </p>
+            </div>
+            
+            <button onclick="showScreen('difficulty-screen')" class="group relative inline-flex items-center justify-center px-12 py-6 text-3xl font-black text-white transition-all duration-300 bg-gradient-to-r from-blue-500 hover:from-blue-600 to-purple-600 hover:to-purple-700 rounded-full shadow-[0_10px_40px_-10px_rgba(99,102,241,0.8)] hover:shadow-[0_20px_50px_-10px_rgba(99,102,241,1)] hover:-translate-y-2 border-4 border-white/30">
+                <i class="fas fa-play mr-4 group-hover:scale-125 transition-transform"></i> เริ่มเล่นเลย!
+            </button>
+        </div>
+
+        <div id="difficulty-screen" class="screen flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 min-h-[85vh]">
+            <button onclick="showScreen('home-screen')" class="absolute top-6 left-6 md:top-10 md:left-10 p-4 bg-white/80 backdrop-blur rounded-full shadow-lg text-slate-500 hover:text-indigo-600 hover:scale-110 transition z-50">
+                <i class="fas fa-home text-2xl"></i>
+            </button>
+            
+            <h2 class="text-4xl md:text-6xl font-black text-slate-800 mb-12 text-center drop-shadow-sm bg-white/50 px-8 py-4 rounded-full backdrop-blur-sm inline-block mx-auto border-2 border-white">เลือกระดับความยาก 🎯</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+                <!-- Easy -->
+                <button onclick="selectDifficulty('easy')" class="group flex flex-col items-center p-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-[3rem] text-white shadow-xl hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-4 border-white/30 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    <span class="text-7xl mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform">🌱</span>
+                    <span class="text-4xl font-black mb-2">ง่าย</span>
+                    <span class="text-lg font-bold text-teal-100 bg-black/20 px-4 py-1 rounded-full">(ศัพท์เดี่ยว)</span>
+                </button>
+                
+                <!-- Medium -->
+                <button onclick="selectDifficulty('medium')" class="group flex flex-col items-center p-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-[3rem] text-white shadow-xl hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-4 border-white/30 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    <span class="text-7xl mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform">⭐</span>
+                    <span class="text-4xl font-black mb-2">ปานกลาง</span>
+                    <span class="text-lg font-bold text-orange-100 bg-black/20 px-4 py-1 rounded-full">(ผสม 2 คำ)</span>
+                </button>
+                
+                <!-- Hard -->
+                <button onclick="selectDifficulty('hard')" class="group flex flex-col items-center p-10 bg-gradient-to-br from-rose-400 to-red-500 rounded-[3rem] text-white shadow-xl hover:shadow-2xl hover:-translate-y-3 transition-all duration-300 border-4 border-white/30 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    <span class="text-7xl mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform">🔥</span>
+                    <span class="text-4xl font-black mb-2">ยาก</span>
+                    <span class="text-lg font-bold text-red-100 bg-black/20 px-4 py-1 rounded-full">(ผสม 3 คำ)</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="categories-screen" class="screen flex-col items-center justify-start w-full max-w-[1400px] mx-auto px-4 pt-20">
+            <button onclick="showScreen('difficulty-screen')" class="absolute top-6 left-6 md:top-10 md:left-10 p-4 bg-white/90 backdrop-blur rounded-full shadow-lg text-slate-600 hover:text-indigo-600 hover:scale-110 transition z-50">
+                <i class="fas fa-arrow-left text-2xl"></i>
+            </button>
+            
+            <div class="w-full text-center mb-12">
+                <h2 class="text-4xl md:text-6xl font-black text-slate-800 mb-6 drop-shadow-sm bg-white/50 px-8 py-4 rounded-full backdrop-blur-sm inline-block mx-auto border-2 border-white">เลือกหมวดหมู่ 📚</h2>
+                <br>
+                <div id="diff-badge" class="inline-block mt-4 px-8 py-3 rounded-full text-white font-black text-2xl shadow-lg border-2 border-white/50 backdrop-blur-sm"></div>
+            </div>
+
+            <div id="categories-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full mb-20">
+                <!-- Gorgeous Image Cards injected here via JS -->
+            </div>
+        </div>
+
+        <div id="game-screen" class="screen flex-col items-center justify-center w-full px-4 min-h-[90vh]">
+            <button onclick="showScreen('categories-screen')" class="absolute top-6 left-6 md:top-10 md:left-10 p-4 glass-panel rounded-full text-slate-600 hover:text-indigo-600 hover:scale-110 transition z-50">
+                <i class="fas fa-arrow-left text-2xl"></i>
+            </button>
+            
+            <div class="flex flex-col items-center w-full max-w-4xl glass-panel p-6 md:p-10 rounded-[3rem] mt-10">
+                
+                <div class="w-full flex flex-col md:flex-row justify-between items-center mb-10 px-2 gap-4">
+                    <div id="progress-bar"></div>
+                    <div class="flex items-center gap-3 bg-gradient-to-r from-yellow-100 to-amber-100 px-6 py-3 rounded-full text-amber-600 font-black text-xl shadow-inner border border-white">
+                        <i class="fas fa-star text-yellow-400 drop-shadow-sm text-2xl"></i> <span id="score-display">0</span>
+                    </div>
+                </div>
+
+                <div id="media-container" class="text-center w-full transition-all duration-300"></div>
+
+                <div class="text-center w-full mt-2">
+                    
+                    <div id="mode-learn" class="hidden flex-col items-center space-y-4">
+                        <h2 id="learn-word" class="text-5xl md:text-7xl font-black text-slate-800 capitalize tracking-tight drop-shadow-sm"></h2>
+                        <h3 id="learn-th" class="text-3xl md:text-4xl font-bold text-indigo-500"></h3>
+                        <button onclick="playLearnAudio()" class="mt-6 group relative inline-flex items-center justify-center p-6 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-500 hover:text-white hover:scale-110 transition-all duration-300 shadow-md">
+                            <i class="fas fa-volume-up text-4xl group-hover:scale-110 transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <div id="mode-quiz" class="hidden w-full mt-6">
+                        <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                    </div>
+
+                    <div id="mode-speak" class="hidden w-full mt-6 flex flex-col items-center">
+                        <h2 id="speak-word" class="text-5xl md:text-6xl font-black text-slate-800 capitalize mb-4 drop-shadow-sm"></h2>
+                        <p class="text-2xl font-medium text-slate-500 mb-8">กดไมค์แล้วพูดคำศัพท์นี้ดูสิ</p>
+                        
+                        <div class="relative">
+                            <div id="mic-ripple" class="absolute inset-0 bg-indigo-400 rounded-full animate-ping opacity-0"></div>
+                            <button id="mic-btn" onclick="toggleListen()" class="relative p-10 rounded-full shadow-[0_10px_30px_rgba(99,102,241,0.4)] transition-all duration-300 bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:scale-105 border-4 border-white/50">
+                                <i class="fas fa-microphone text-5xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="spoken-text-container" class="hidden mt-8">
+                            <p class="text-xl text-slate-500 mb-2">หนูพูดว่า</p>
+                            <div class="text-2xl text-indigo-700 bg-indigo-50 px-8 py-4 rounded-2xl font-bold border border-indigo-100 shadow-inner">
+                                "<span id="spoken-text" class="capitalize"></span>"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="min-h-[120px] mt-8 flex items-center justify-center w-full relative">
+                    <div id="result-feedback" class="hidden flex-col items-center w-full">
+                        <div id="feedback-success" class="hidden flex-col items-center w-full transform transition-all animate-[popIn_0.5s_ease-out]">
+                            <div class="flex items-center text-4xl text-green-500 font-black mb-4 drop-shadow-sm">
+                                <i class="fas fa-check-circle mr-3"></i> ถูกต้อง!
+                            </div>
+                            <div class="text-2xl text-slate-700 bg-green-50 px-8 py-4 rounded-2xl border-2 border-green-200 shadow-sm w-full max-w-md text-center">
+                                <span id="feedback-word" class="text-green-600 capitalize font-black"></span> 
+                                <br class="md:hidden"><span class="text-lg font-medium text-slate-500 mx-2">แปลว่า</span> 
+                                <span id="feedback-th" class="text-green-600 font-black"></span>
+                            </div>
+                        </div>
+                        <div id="feedback-fail" class="hidden items-center text-rose-500 text-3xl font-black animate-pulse">
+                            <i class="fas fa-times-circle mr-3"></i> พยายามอีกนิดนะ
+                        </div>
+                    </div>
+
+                    <button id="next-btn" onclick="handleNext()" class="hidden absolute right-0 flex items-center px-8 py-4 bg-slate-800 text-white rounded-full font-black text-xl hover:bg-indigo-600 hover:scale-105 transition-all shadow-[0_10px_20px_rgba(0,0,0,0.15)] z-10 border-2 border-white/10">
+                        <span id="next-btn-text">ต่อไป</span> <i id="next-btn-icon" class="fas fa-arrow-right ml-3 text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="summary-screen" class="screen flex-col items-center justify-center w-full px-4 min-h-[90vh]">
+            <div class="glass-panel p-12 rounded-[3rem] text-center w-full max-w-xl border-4 border-white">
+                <div class="relative inline-block mb-8">
+                    <div class="absolute inset-0 bg-yellow-300 blur-2xl rounded-full opacity-50 animate-pulse"></div>
+                    <i class="fas fa-trophy text-8xl text-yellow-400 drop-shadow-xl relative z-10 transform hover:scale-110 transition-transform hover:rotate-12"></i>
+                </div>
+                
+                <h2 class="text-5xl font-black text-slate-800 mb-4">จบเกมแล้ว เก่งมากๆ!</h2>
+                
+                <div id="summary-score-container" class="my-10 hidden bg-white/50 p-8 rounded-3xl border border-white">
+                    <p class="text-2xl text-slate-500 font-bold mb-4">หนูทำคะแนนได้</p>
+                    <div class="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-rose-500 drop-shadow-sm">
+                        <span id="final-score">0</span> <span class="text-4xl text-slate-400">/</span> <span id="total-score" class="text-5xl text-slate-600">0</span>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-4 mt-8">
+                    <button onclick="startGame(state.gameMode, state.category)" class="group flex items-center justify-center w-full py-5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-2xl font-black text-2xl hover:scale-[1.02] transition-transform shadow-lg">
+                        <i class="fas fa-redo text-2xl mr-3 group-hover:rotate-180 transition-transform duration-500"></i> เล่นหมวดนี้อีกครั้ง
+                    </button>
+                    <button onclick="showScreen('categories-screen')" class="flex items-center justify-center w-full py-5 bg-white text-slate-700 rounded-2xl font-bold text-xl hover:bg-slate-100 transition-colors border-2 border-slate-200">
+                        <i class="fas fa-home text-2xl mr-3 text-slate-400"></i> กลับไปเลือกหมวดหมู่
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const rawData = {
+            animals: "dog:สุนัข:🐶,cat:แมว:🐱,cow:วัว:🐮,buffalo:ควาย:🐃,pig:หมู:🐷,horse:ม้า:🐴,goat:แพะ:🐐,sheep:แกะ:🐑,rabbit:กระต่าย:🐰,elephant:ช้าง:🐘,tiger:เสือ:🐯,lion:สิงโต:🦁,leopard:เสือดาว:🐆,cheetah:เสือชีตาห์:🐆,bear:หมี:🐻,wolf:หมาป่า:🐺,fox:สุนัขจิ้งจอก:🦊,deer:กวาง:🦌,monkey:ลิง:🐵,gorilla:กอริลลา:🦍,chimpanzee:ชิมแปนซี:🦧,panda:หมีแพนด้า:🐼,koala:โคอาลา:🐨,kangaroo:จิงโจ้:🦘,camel:อูฐ:🐫,zebra:ม้าลาย:🦓,giraffe:ยีราฟ:🦒,hippopotamus:ฮิปโปโปเตมัส:🦛,rhinoceros:แรด:🦏,squirrel:กระรอก:🐿️,mouse:หนู:🐭,rat:หนูใหญ่:🐀,hamster:แฮมสเตอร์:🐹,bat:ค้างคาว:🦇,hedgehog:เม่นแคระ:🦔,otter:นาก:🦦,beaver:บีเวอร์:🦫,skunk:สกังก์:🦨,raccoon:แรคคูน:🦝,sloth:สลอธ:🦥,chicken:ไก่:🐔,duck:เป็ด:🦆,goose:ห่าน:🪿,turkey:ไก่งวง:🦃,swan:หงส์:🦢,eagle:นกอินทรี:🦅,hawk:เหยี่ยว:🦅,owl:นกฮูก:🦉,parrot:นกแก้ว:🦜,peacock:นกยูง:🦚,penguin:เพนกวิน:🐧,flamingo:นกฟลามิงโก:🦩,ostrich:นกกระจอกเทศ:🐦,crow:อีกา:🐦‍⬛,sparrow:นกกระจอก:🐦,pigeon:นกพิราบ:🕊️,seagull:นกนางนวล:🕊️,woodpecker:นกหัวขวาน:🐦,hummingbird:นกฮัมมิงเบิร์ด:🐦,robin:นกโรบิน:🐦,fish:ปลา:🐟,shark:ฉลาม:🦈,whale:วาฬ:🐋,dolphin:โลมา:🐬,octopus:ปลาหมึกยักษ์:🐙,squid:ปลาหมึก:🦑,jellyfish:แมงกะพรุน:🪼,crab:ปู:🦀,lobster:กุ้งมังกร:🦞,shrimp:กุ้ง:🦐,seahorse:ม้าน้ำ:🐠,starfish:ดาวทะเล:🐡,seal:แมวน้ำ:🦭,walrus:วอลรัส:🦭,turtle:เต่า:🐢,tortoise:เต่าบก:🐢,crocodile:จระเข้:🐊,alligator:อัลลิเกเตอร์:🐊,snake:งู:🐍,lizard:กิ้งก่า:🦎,chameleon:กิ้งก่าคาเมเลียน:🦎,gecko:ตุ๊กแก:🦎,frog:กบ:🐸,toad:คางคก:🐸,salamander:ซาลาแมนเดอร์:🦎,newt:นิวต์:🦎,butterfly:ผีเสื้อ:🦋,bee:ผึ้ง:🐝,ant:มด:🐜,mosquito:ยุง:🦟,fly:แมลงวัน:🪰,dragonfly:แมลงปอ:🪚,grasshopper:ตั๊กแตน:🦗,cricket:จิ้งหรีด:🦗,spider:แมงมุม:🕷️,scorpion:แมงป่อง:🦂,snail:หอยทาก:🐌,worm:หนอน:🪱,caterpillar:หนอนผีเสื้อ:🐛,ladybug:แมลงเต่าทอง:🐞",
+            shapes: "circle:วงกลม:⭕,oval:วงรี:🥚,ellipse:วงรี:🥔,sphere:ทรงกลม:🔮,semicircle:ครึ่งวงกลม:🌗,crescent:รูปพระจันทร์เสี้ยว:🌙,triangle:สามเหลี่ยม:🔺,right triangle:สามเหลี่ยมมุมฉาก:📐,equilateral triangle:สามเหลี่ยมด้านเท่า:🔺,isosceles triangle:สามเหลี่ยมหน้าจั่ว:⛺,scalene triangle:สามเหลี่ยมด้านไม่เท่า:📐,square:สี่เหลี่ยมจัตุรัส:⏹️,rectangle:สี่เหลี่ยมผืนผ้า:▭,rhombus:สี่เหลี่ยมขนมเปียกปูน:♦️,diamond:รูปเพชร:💎,parallelogram:สี่เหลี่ยมด้านขนาน:▱,trapezoid:สี่เหลี่ยมคางหมู:⏢,kite:รูปว่าว:🪁,pentagon:ห้าเหลี่ยม:⬟,hexagon:หกเหลี่ยม:⬡,heptagon:เจ็ดเหลี่ยม:🪙,octagon:แปดเหลี่ยม:🛑,nonagon:เก้าเหลี่ยม:⚙️,decagon:สิบเหลี่ยม:🏵️,polygon:รูปหลายเหลี่ยม:💠,star:ดาว:⭐,five-pointed star:ดาวห้าแฉก:🌟,heart:รูปหัวใจ:❤️,cross:รูปกากบาท:❌,arrow:ลูกศร:➡️,cube:ลูกบาศก์:🧊,cuboid:ทรงสี่เหลี่ยมมุมฉาก:🧱,cylinder:ทรงกระบอก:🛢️,cone:ทรงกรวย:🍦,pyramid:พีระมิด:🔺,prism:ปริซึม:💎,hemisphere:ครึ่งทรงกลม:🥣,torus:ทรงโดนัท:🍩,ring:วงแหวน:💍,spiral:เกลียว:🌀,helix:เกลียวสามมิติ:🧬,arc:ส่วนโค้ง:🌈,line:เส้นตรง:➖,curve:เส้นโค้ง:〰️,point:จุด:⏺️,angle:มุม:📐,pentagon star:ดาวห้าเหลี่ยม:🌠,hexagram:ดาวหกแฉก:✡️,pentagon prism:ปริซึมห้าเหลี่ยม:🔮,octahedron:ทรงแปดหน้า:💠",
+            family: "family:ครอบครัว:👪,father:พ่อ:👨,mother:แม่:👩,dad:พ่อ:👨,mom:แม่:👩,parents:พ่อแม่:👫,husband:สามี:🤵,wife:ภรรยา:👰,son:ลูกชาย:👦,daughter:ลูกสาว:👧,child:ลูก:🧒,children:ลูก ๆ:🚸,brother:พี่ชาย/น้องชาย:👦,sister:พี่สาว/น้องสาว:👧,sibling:พี่น้อง:👭,older brother:พี่ชาย:👱‍♂️,younger brother:น้องชาย:👦,older sister:พี่สาว:👱‍♀️,younger sister:น้องสาว:👧,grandfather:ปู่/ตา:👴,grandmother:ย่า/ยาย:👵,grandparents:ปู่ย่าตายาย:🧓,grandson:หลานชาย:👦,granddaughter:หลานสาว:👧,grandchild:หลาน:🧒,uncle:ลุง/อา/น้า:🧔,aunt:ป้า/อา/น้า:👩‍🦱,nephew:หลานชาย:👦,niece:หลานสาว:👧,cousin:ลูกพี่ลูกน้อง:🧒,relative:ญาติ:👪,ancestor:บรรพบุรุษ:🗿,twin:ฝาแฝด:👯,spouse:คู่สมรส:💑,fiancé:คู่หมั้นชาย:💍,fiancée:คู่หมั้นหญิง:💍,father-in-law:พ่อตา/พ่อสามี:👴,mother-in-law:แม่ยาย/แม่สามี:👵,son-in-law:ลูกเขย:👨,daughter-in-law:ลูกสะใภ้:👩,brother-in-law:พี่เขย/น้องเขย:👨,sister-in-law:พี่สะใภ้/น้องสะใภ้:👩,stepfather:พ่อเลี้ยง:👨,stepmother:แม่เลี้ยง:👩,stepson:ลูกเลี้ยงชาย:👦,stepdaughter:ลูกเลี้ยงหญิง:👧,stepbrother:พี่หรือน้องชายต่างพ่อหรือแม่:👦,stepsister:พี่หรือน้องสาวต่างพ่อหรือแม่:👧,guardian:ผู้ปกครอง:🛡️,foster child:ลูกอุปถัมภ์:🧒",
+            fruits: "apple:แอปเปิล:🍎,banana:กล้วย:🍌,orange:ส้ม:🍊,mango:มะม่วง:🥭,pineapple:สับปะรด:🍍,watermelon:แตงโม:🍉,papaya:มะละกอ:🍈,coconut:มะพร้าว:🥥,grape:องุ่น:🍇,strawberry:สตรอว์เบอร์รี:🍓,blueberry:บลูเบอร์รี:🫐,raspberry:ราสป์เบอร์รี:🍓,blackberry:แบล็กเบอร์รี:🫐,cherry:เชอร์รี:🍒,peach:พีช:🍑,pear:ลูกแพร์:🍐,plum:พลัม:🍑,apricot:แอปริคอต:🍑,kiwi:กีวี:🥝,lemon:มะนาว:🍋,lime:มะนาวเขียว:🍋‍🟩,grapefruit:เกรปฟรุต:🍊,pomelo:ส้มโอ:🍈,mandarin:ส้มแมนดาริน:🍊,tangerine:ส้มเขียวหวาน:🍊,durian:ทุเรียน:🍈,mangosteen:มังคุด:🫐,rambutan:เงาะ:🍒,longan:ลำไย:🥔,lychee:ลิ้นจี่:🍒,jackfruit:ขนุน:🍈,guava:ฝรั่ง:🍏,dragon fruit:แก้วมังกร:🐉,passion fruit:เสาวรส:🟡,star fruit:มะเฟือง:⭐,rose apple:ชมพู่:🍎,sapodilla:ละมุด:🥔,custard apple:น้อยหน่า:🍏,santol:กระท้อน:🟡,jujube:พุทรา:🫒,tamarind:มะขาม:🥜,indian gooseberry:มะขามป้อม:🟢,cantaloupe:แคนตาลูป:🍈,melon:เมลอน:🍈,honeydew:ฮันนี่ดิว:🍈,avocado:อะโวคาโด:🥑,fig:มะเดื่อฝรั่ง:🫒,pomegranate:ทับทิม:🍎,persimmon:ลูกพลับ:🍅,mulberry:หม่อน:🍇",
+            body: "head:ศีรษะ:🗣️,hair:ผม:💇,face:ใบหน้า:👱,forehead:หน้าผาก:🤕,eye:ตา:👁️,eyebrow:คิ้ว:🤨,eyelash:ขนตา:👁️,ear:หู:👂,nose:จมูก:👃,nostril:รูจมูก:👃,cheek:แก้ม:😊,mouth:ปาก:👄,lip:ริมฝีปาก:💋,tooth:ฟัน:🦷,teeth:ฟัน (หลายซี่):🦷,tongue:ลิ้น:👅,chin:คาง:🧔,jaw:กราม:💀,neck:คอ:🧣,shoulder:ไหล่:🤷,arm:แขน:💪,elbow:ข้อศอก:💪,wrist:ข้อมือ:⌚,hand:มือ:✋,finger:นิ้วมือ:👆,thumb:นิ้วโป้ง:👍,fingernail:เล็บมือ:💅,chest:หน้าอก:👕,back:หลัง:🧍,waist:เอว:👖,stomach:ท้อง:🤰,belly:หน้าท้อง:🤰,hip:สะโพก:💃,leg:ขา:🦵,thigh:ต้นขา:🦵,knee:หัวเข่า:🧎,shin:หน้าแข้ง:🦵,ankle:ข้อเท้า:🧦,foot:เท้า:🦶,feet:เท้า (หลายข้าง):🦶,toe:นิ้วเท้า:🦶,toenail:เล็บเท้า:💅,heel:ส้นเท้า:👠,skin:ผิวหนัง:🖐️,bone:กระดูก:🦴,muscle:กล้ามเนื้อ:💪,heart:หัวใจ:🫀,lung:ปอด:🫁,brain:สมอง:🧠,blood:เลือด:🩸",
+            food: "rice:ข้าว:🍚,bread:ขนมปัง:🍞,noodles:ก๋วยเตี๋ยว:🍜,fried rice:ข้าวผัด:🍛,soup:ซุป:🍲,salad:สลัด:🥗,sandwich:แซนด์วิช:🥪,pizza:พิซซ่า:🍕,hamburger:แฮมเบอร์เกอร์:🍔,hot dog:ฮอตดอก:🌭,steak:สเต๊ก:🥩,chicken:ไก่:🍗,pork:หมู:🥓,beef:เนื้อวัว:🥩,fish:ปลา:🐟,shrimp:กุ้ง:🍤,egg:ไข่:🍳,sausage:ไส้กรอก:🌭,cheese:ชีส:🧀,butter:เนย:🧈,milk:นม:🥛,yogurt:โยเกิร์ต:🍦,ice cream:ไอศกรีม:🍨,cake:เค้ก:🍰,cookie:คุกกี้:🍪,chocolate:ช็อกโกแลต:🍫,candy:ลูกอม:🍬,dumpling:เกี๊ยว:🥟,sushi:ซูชิ:🍣,spaghetti:สปาเก็ตตี:🍝",
+            jobs: "teacher:ครู:👨‍🏫,student:นักเรียน:🧑‍🎓,doctor:แพทย์:👨‍⚕️,nurse:พยาบาล:👩‍⚕️,dentist:ทันตแพทย์:🦷,pharmacist:เภสัชกร:💊,veterinarian:สัตวแพทย์:🐕‍🦺,police officer:ตำรวจ:👮,soldier:ทหาร:🪖,firefighter:นักดับเพลิง:🧑‍🚒,engineer:วิศวกร:👷,architect:สถาปนิก:📐,mechanic:ช่างยนต์:🔧,electrician:ช่างไฟฟ้า:⚡,plumber:ช่างประปา:🪠,carpenter:ช่างไม้:🪚,farmer:เกษตรกร:🧑‍🌾,fisherman:ชาวประมง:🎣,driver:คนขับรถ:🚌,pilot:นักบิน:👨‍✈️,flight attendant:พนักงานต้อนรับบนเครื่องบิน:✈️,chef:เชฟ:👨‍🍳,cook:พ่อครัว/แม่ครัว:🍳,baker:คนทำขนมปัง:🥖,waiter:พนักงานเสิร์ฟชาย:🤵,waitress:พนักงานเสิร์ฟหญิง:👩‍🍳,cashier:แคชเชียร์:🧾,shopkeeper:เจ้าของร้าน:🏪,salesperson:พนักงานขาย:🛍️,businessman:นักธุรกิจชาย:💼,businesswoman:นักธุรกิจหญิง:👜,office worker:พนักงานออฟฟิศ:🏢,secretary:เลขานุการ:📋,accountant:นักบัญชี:📊,lawyer:ทนายความ:⚖️,judge:ผู้พิพากษา:👨‍⚖️,scientist:นักวิทยาศาสตร์:👨‍🔬,programmer:โปรแกรมเมอร์:👨‍💻,photographer:ช่างภาพ:📷,journalist:นักข่าว:🎤,writer:นักเขียน:✍️,singer:นักร้อง:👨‍🎤,musician:นักดนตรี:🎸,actor:นักแสดงชาย:🎭,actress:นักแสดงหญิง:💃,artist:ศิลปิน:👨‍🎨,designer:นักออกแบบ:🎨,barber:ช่างตัดผมชาย:💈,hairdresser:ช่างทำผม:💇,cleaner:พนักงานทำความสะอาด:🧹",
+            instruments: "piano:เปียโน:🎹,keyboard:คีย์บอร์ด:🎹,organ:ออร์แกน:🎹,guitar:กีตาร์:🎸,electric guitar:กีตาร์ไฟฟ้า:🎸,acoustic guitar:กีตาร์โปร่ง:🎸,bass guitar:กีตาร์เบส:🎸,ukulele:อูคูเลเล่:🎸,violin:ไวโอลิน:🎻,viola:วิโอลา:🎻,cello:เชลโล:🎻,double bass:ดับเบิลเบส:🎻,harp:พิณใหญ่:🪉,banjo:แบนโจ:🪕,mandolin:แมนโดลิน:🪕,lute:ลูต:🪕,flute:ขลุ่ย:🪈,recorder:รีคอร์เดอร์:🪈,piccolo:ปิกโกโล:🪈,clarinet:คลาริเน็ต:🪈,oboe:โอโบ:🪈,bassoon:บาสซูน:🪈,saxophone:แซกโซโฟน:🎷,trumpet:ทรัมเป็ต:🎺,trombone:ทรอมโบน:🎺,french horn:เฟรนช์ฮอร์น:📯,tuba:ทูบา:🎺,cornet:คอร์เน็ต:🎺,drum:กลอง:🥁,drum set:ชุดกลอง:🥁,snare drum:กลองสแนร์:🥁,bass drum:กลองใหญ่:🥁,cymbals:ฉาบ:🥁,tambourine:แทมบูรีน:🪇,triangle:ฉิ่งสามเหลี่ยม:🔺,xylophone:ระนาดไม้:🎹,marimba:มาริมบา:🎹,gong:ฆ้อง:🟡,bell:ระฆัง:🔔,chime:กระดิ่ง:🎐,harmonica:ฮาร์โมนิกา:🎹,accordion:หีบเพลง:🪗,bagpipes:ปี่สก็อต:🎺,didgeridoo:ดิดเจอริดู:🪈,bongo:กลองบองโก:🥁,conga:กลองคองกา:🥁,maracas:มาราคัส:🪇,castanets:คาสทาเน็ต:🪇,kalimba:คาลิมบา:🎹,erhu:เอ้อหู:🎻",
+            colors: "red:สีแดง:#ef4444,blue:สีน้ำเงิน:#3b82f6,yellow:สีเหลือง:#facc15,green:สีเขียว:#22c55e,black:สีดำ:#1e293b,white:สีขาว:#ffffff,gray:สีเทา:#94a3b8,grey:สีเทา:#94a3b8,brown:สีน้ำตาล:#92400e,orange:สีส้ม:#f97316,pink:สีชมพู:#f472b6,purple:สีม่วง:#a855f7,violet:สีม่วงอมฟ้า:#8b5cf6,indigo:สีคราม:#6366f1,cyan:สีฟ้าอมเขียว:#06b6d4,navy:สีกรมท่า:#1e3a8a,sky blue:สีฟ้า:#38bdf8,light blue:สีฟ้าอ่อน:#7dd3fc,dark blue:สีน้ำเงินเข้ม:#1d4ed8,aqua:สีฟ้าน้ำทะเล:#22d3ee,turquoise:สีเทอร์ควอยซ์:#2dd4bf,teal:สีเขียวน้ำทะเล:#14b8a6,mint:สีเขียวมิ้นต์:#6ee7b7,lime:สีเขียวมะนาว:#84cc16,olive:สีเขียวมะกอก:#65a30d,emerald:สีเขียวมรกต:#10b981,forest green:สีเขียวเข้ม:#15803d,khaki:สีกากี:#fde047,beige:สีเบจ:#fef3c7,cream:สีครีม:#fef9c3,ivory:สีงาช้าง:#fffff0,gold:สีทอง:#fbbf24,silver:สีเงิน:#cbd5e1,bronze:สีบรอนซ์:#b45309,copper:สีทองแดง:#c2410c,maroon:สีแดงเลือดหมู:#991b1b,burgundy:สีแดงไวน์:#7f1d1d,crimson:สีแดงเข้ม:#be123c,scarlet:สีแดงสด:#e11d48,coral:สีปะการัง:#fb7185,salmon:สีแซลมอน:#fca5a5,peach:สีพีช:#fed7aa,apricot:สีแอปริคอต:#fdba74,lavender:สีลาเวนเดอร์:#d8b4fe,lilac:สีม่วงอ่อน:#c084fc,plum:สีพลัม:#e879f9,magenta:สีบานเย็น:#d946ef,fuchsia:สีบานเย็นสด:#e81cff,rose:สีชมพูกุหลาบ:#f43f5e,ruby:สีทับทิม:#9f1239,amber:สีอำพัน:#f59e0b,mustard:สีเหลืองมัสตาร์ด:#eab308,lemon:สีเหลืองมะนาว:#fef08a,golden yellow:สีเหลืองทอง:#eab308,charcoal:สีเทาถ่าน:#334155,slate:สีเทาหินชนวน:#475569,ash:สีเถ้า:#94a3b8,pearl:สีไข่มุก:#f8fafc,chocolate:สีน้ำตาลช็อกโกแลต:#713f12,coffee:สีกาแฟ:#451a03,tan:สีน้ำตาลอ่อน:#d6d3d1,camel:สีอูฐ:#a8a29e,rust:สีสนิม:#c2410c,brick red:สีแดงอิฐ:#9f1239,wine:สีไวน์:#831843,sand:สีทราย:#e7e5e4,stone:สีหิน:#78716c,smoke:สีควัน:#f1f5f9,snow:สีขาวหิมะ:#fffafa,pearl white:สีขาวมุก:#f8fafc,transparent:สีโปร่งใส:transparent,multicolored:หลากสี:multicolor,colorless:ไม่มีสี:transparent",
+            daily: "what is your phone number?:เบอร์โทรศัพท์ของคุณคืออะไร:📱,my phone number is...:เบอร์โทรศัพท์ของฉันคือ...:📞,where do you work?:คุณทำงานที่ไหน:🏢,i work at a hospital.:ฉันทำงานที่โรงพยาบาล:🏥,what time do you wake up?:คุณตื่นกี่โมง:⏰,i wake up at 6 a.m.:ฉันตื่น 6 โมงเช้า:🌅,what time do you go to bed?:คุณเข้านอนกี่โมง:🛌,i go to bed at 10 p.m.:ฉันเข้านอน 4 ทุ่ม:🌙,are you busy?:คุณยุ่งไหม:🏃,yes, i'm busy.:ใช่ ฉันยุ่ง:💼,no, i'm free.:ไม่ ฉันว่าง:🛋️,are you hungry?:คุณหิวไหม:🤤,yes, i am. (หิว):ใช่ ฉันหิว:🍽️,are you thirsty?:คุณกระหายน้ำไหม:🥵,yes, i am. (กระหายน้ำ):ใช่ ฉันกระหายน้ำ:🥤,i'm tired.:ฉันเหนื่อย:😫,i'm sleepy.:ฉันง่วง:🥱,i'm happy.:ฉันมีความสุข:😄,i'm sad.:ฉันเสียใจ:😢,i'm excited.:ฉันตื่นเต้น:🤩,i'm sick.:ฉันป่วย:🤒,get well soon.:หายป่วยไว ๆ:💖,take care.:ดูแลตัวเองนะ:🥰,be careful.:ระวังนะ:⚠️,good luck.:โชคดี:🍀,congratulations!:ยินดีด้วย:🎉,happy birthday!:สุขสันต์วันเกิด:🎂,merry christmas!:สุขสันต์วันคริสต์มาส:🎄,happy new year!:สวัสดีปีใหม่:🎆,have a nice day.:ขอให้เป็นวันที่ดี:☀️,have a good trip.:เดินทางโดยสวัสดิภาพ:✈️,see you soon.:แล้วเจอกันเร็ว ๆ นี้:👋,welcome.:ยินดีต้อนรับ:🤝,come in.:เชิญเข้ามา:🚪,please sit down.:เชิญนั่ง:🪑,stand up.:ยืนขึ้น:🧍,wait a moment.:รอสักครู่:⏳,please hurry.:กรุณารีบหน่อย:⏱️,slow down.:ช้าลงหน่อย:🐢,follow me.:ตามฉันมา:🚶,stop here.:หยุดตรงนี้:🛑,let's go.:ไปกันเถอะ:🚀,let's eat.:ไปกินข้าวกัน:🍜,let's start.:มาเริ่มกัน:🏁,i understand.:ฉันเข้าใจ:💡,i don't understand.:ฉันไม่เข้าใจ:❓,could you repeat that?:ช่วยพูดอีกครั้งได้ไหม:🔄,speak slowly, please.:กรุณาพูดช้า ๆ:🗣️,how do you spell it?:สะกดอย่างไร:🔠,can you write it down?:ช่วยเขียนให้หน่อยได้ไหม:✍️,i don't know.:ฉันไม่รู้:🤷,i think so.:ฉันคิดว่าใช่:🤔,maybe.:อาจจะ:🤷‍♂️,of course.:แน่นอน:💯,no problem.:ไม่มีปัญหา:👌,that's great!:เยี่ยมมาก:👍,that's wonderful!:วิเศษมาก:✨,that's interesting.:น่าสนใจ:🧐,really?:จริงเหรอ:😲,why?:ทำไม:🤨,because...:เพราะว่า...:💬,what happened?:เกิดอะไรขึ้น:🚨,are you okay?:คุณโอเคไหม:🥺,i'm okay.:ฉันโอเค:😊,don't worry.:ไม่ต้องกังวล:😌,i miss you.:ฉันคิดถึงคุณ:🥺,i love you.:ฉันรักคุณ:❤️,me too.:ฉันก็เหมือนกัน:🫂,can i help you?:ให้ฉันช่วยไหม:💁,yes, please.:ได้ โปรด:🙏,no, thank you.:ไม่ ขอบคุณ:🙅,what do you want?:คุณต้องการอะไร:🛍️,i want some coffee.:ฉันต้องการกาแฟ:☕,tea, please.:ชาขอรับ/ค่ะ:🍵,water, please.:ขอน้ำหน่อย:💧,the food is delicious.:อาหารอร่อย:😋,i'm full.:ฉันอิ่มแล้ว:🤰,the bill, please.:คิดเงินด้วย:🧾,how far is it?:ไกลแค่ไหน:📏,it's near here.:อยู่ใกล้ที่นี่:📍,it's far from here.:อยู่ไกลจากที่นี่:🗺️,how can i get there?:ฉันจะไปที่นั่นได้อย่างไร:🧭,take a taxi.:นั่งแท็กซี่:🚕,walk straight ahead.:เดินตรงไป:⬆️,is it open?:เปิดไหม:🔓,it's closed.:ปิดแล้ว:🔒,what day is today?:วันนี้วันอะไร:📅,today is monday.:วันนี้วันจันทร์:📆,what's the date today?:วันนี้วันที่เท่าไร:🗓️,today is july 5th.:วันนี้วันที่ 5 กรกฎาคม:🎂,what's the weather like?:อากาศเป็นอย่างไร:🌤️,it's sunny.:อากาศแจ่มใส:☀️,it's raining.:ฝนกำลังตก:🌧️,it's cold.:อากาศหนาว:❄️,it's hot.:อากาศร้อน:🥵,see you next time.:แล้วพบกันใหม่:👋,have a safe trip.:เดินทางปลอดภัย:🚗,enjoy your meal.:รับประทานอาหารให้อร่อย:🍽️,have fun!:ขอให้สนุก:🥳,keep smiling.:ยิ้มเข้าไว้:😁,see you again.:แล้วพบกันอีก:👋,bye for now.:ลาก่อน แล้วเจอกันใหม่:👋,have a wonderful day.:ขอให้เป็นวันที่ยอดเยี่ยม:🌟"
+        };
+
+        const VOCABULARY = {};
+        for (let cat in rawData) {
+            VOCABULARY[cat] = rawData[cat].split(',').map((item, i) => {
+                let parts = item.split(':');
+                let obj = { id: `${cat}_${i}`, word: parts[0], th: parts[1] };
+                if (cat === 'colors') obj.colorCode = parts[2] || parts[0];
+                else obj.emoji = parts[2] || '✨';
+                return obj;
+            });
+        }
+
+        function numToWord(num) {
+            const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+            const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+            if (num === 0) return "zero";
+            if (num === 100) return "one hundred";
+            let word = "";
+            if (Math.floor(num / 100) > 0) { word += ones[Math.floor(num / 100)] + " hundred "; num %= 100; }
+            if (num > 0) {
+                if (num < 20) word += ones[num];
+                else {
+                    word += tens[Math.floor(num / 10)];
+                    if (num % 10 > 0) word += "-" + ones[num % 10];
+                }
+            }
+            return word.trim();
+        }
+
+        function numToThai(num) {
+            const t_ones = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+            const t_pos = ["", "สิบ", "ร้อย"];
+            if (num === 0) return "ศูนย์";
+            if (num === 100) return "หนึ่งร้อย";
+            let word = "", numStr = num.toString(), len = numStr.length;
+            for (let i = 0; i < len; i++) {
+                let digit = parseInt(numStr[i]), pos = len - 1 - i;
+                if (digit !== 0) {
+                    if (pos === 1 && digit === 1) word += "สิบ";
+                    else if (pos === 1 && digit === 2) word += "ยี่สิบ";
+                    else if (pos === 0 && digit === 1 && len > 1) word += "เอ็ด";
+                    else word += t_ones[digit] + t_pos[pos];
+                }
+            }
+            return word;
+        }
+
+        VOCABULARY['numbers'] = [];
+        for (let i = 1; i <= 100; i++) {
+            VOCABULARY['numbers'].push({ id: `n_${i}`, word: numToWord(i), th: numToThai(i), emoji: '🔢', isNumber: true, rawNum: i });
+        }
+
+        const CAT_NAMES = {
+            daily: 'ชีวิตประจำวัน (Daily)', numbers: 'ตัวเลข (Numbers)', animals: 'สัตว์ (Animals)', colors: 'สี (Colors)', shapes: 'รูปทรง (Shapes)', 
+            family: 'ครอบครัว (Family)', fruits: 'ผลไม้ (Fruits)', body: 'ร่างกาย (Body)', food: 'อาหาร (Food)', 
+            jobs: 'อาชีพ (Jobs)', instruments: 'ดนตรี (Instruments)'
+        };
+
+        const CAT_IMAGES = {
+            daily: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=600&q=80',
+            numbers: 'https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?auto=format&fit=crop&w=600&q=80',
+            animals: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80',
+            colors: 'https://images.unsplash.com/photo-1525909002-1b05e0c869d8?auto=format&fit=crop&w=600&q=80',
+            shapes: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+            family: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=600&q=80',
+            fruits: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
+            body: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=600&q=80',
+            food: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80',
+            jobs: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
+            instruments: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=600&q=80'
+        };
+
+        const ADJECTIVES = ["big:ขนาดใหญ่", "small:ขนาดเล็ก", "cute:สุดน่ารัก", "fast:ที่รวดเร็ว", "magic:วิเศษ", "shiny:ที่เงางาม", "happy:ที่ร่าเริง", "brave:ที่กล้าหาญ", "clean:ที่สะอาด", "smart:แสนฉลาด"];
+        const PRONOUNS = ["my:ของฉัน", "your:ของคุณ", "this:นี้", "that:นั้น", "some:บางส่วน", "any:ใดๆ", "his:ของเขา", "her:ของเธอ", "our:ของพวกเรา", "their:ของพวกเขา"];
+
+        let state = { difficulty: null, category: null, gameMode: null, currentWords: [], currentIndex: 0, score: 0, options: [], isListening: false };
+        let recognition = null;
+
+        function generateQuestions(diff, cat) {
+            // Numbers & Daily Life rules
+            if (cat === 'numbers') return VOCABULARY['numbers']; // 1-100 Sequential
+            if (cat === 'daily') return [...VOCABULARY['daily']].sort(() => 0.5 - Math.random()); // Daily always uses exact phrases
+
+            let baseWords = [...VOCABULARY[cat]];
+            
+            // Easy Mode -> Exact single words
+            if (diff === 'easy') {
+                return baseWords.sort(() => 0.5 - Math.random());
+            } 
+            // Medium Mode -> Mix 2 words (Max 100)
+            else if (diff === 'medium') {
+                let all = [];
+                let maxAdjectives = Math.ceil(100 / baseWords.length);
+                for (let i = 0; i < maxAdjectives && i < ADJECTIVES.length; i++) {
+                    let [aW, aTh] = ADJECTIVES[i].split(':');
+                    for (let bw of baseWords) {
+                        if(all.length < 100) all.push({ id: `m_${i}_${bw.id}`, word: `${aW} ${bw.word}`, th: `${bw.th}${aTh}`, emoji: bw.emoji, colorCode: bw.colorCode });
+                    }
+                }
+                return all.sort(() => 0.5 - Math.random());
+            } 
+            // Hard Mode -> Mix 3 words (Max 1000)
+            else {
+                let all = [];
+                let count = 0;
+                for (let p of PRONOUNS) {
+                    let [pW, pTh] = p.split(':');
+                    for (let a of ADJECTIVES) {
+                        let [aW, aTh] = a.split(':');
+                        for (let bw of baseWords) {
+                            if (count < 1000) {
+                                all.push({ id: `h_${count}_${bw.id}`, word: `${pW} ${aW} ${bw.word}`, th: `${bw.th}${aTh}${pTh}`, emoji: bw.emoji, colorCode: bw.colorCode });
+                                count++;
+                            }
+                        }
+                    }
+                }
+                return all.sort(() => 0.5 - Math.random());
+            }
+        }
+
+        function initSpeechRecognition() {
+            if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SR();
+                recognition.continuous = false; recognition.lang = 'en-US'; recognition.interimResults = false;
+                
+                recognition.onresult = (e) => {
+                    const cleanTranscript = e.results[0][0].transcript.toLowerCase().trim().replace(/[.,!?]/g, "");
+                    document.getElementById('spoken-text-container').classList.remove('hidden');
+                    document.getElementById('spoken-text').innerText = cleanTranscript;
+                    checkSpokenWord(cleanTranscript);
+                };
+                
+                recognition.onerror = (e) => stopListeningUI();
+                recognition.onend = () => stopListeningUI();
+            }
+        }
+
+        const speakText = (text, lang = 'en-US', rate = 0.9) => {
+            if (!('speechSynthesis' in window)) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang; utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+        };
+
+        const speakTranslation = (w) => speakText(`${w.word} ถูกต้อง! แปลว่า ${w.th}`, 'th-TH', 1.0);
+        
+        const playLearnAudio = () => {
+            const w = state.currentWords[state.currentIndex];
+            window.speechSynthesis.cancel();
+            const en = new SpeechSynthesisUtterance(w.word); en.lang = 'en-US'; en.rate = 0.85;
+            const th = new SpeechSynthesisUtterance(w.th); th.lang = 'th-TH'; th.rate = 1.0;
+            en.onend = () => window.speechSynthesis.speak(th);
+            window.speechSynthesis.speak(en);
+        };
+
+        function toggleListen() {
+            if (state.isListening) { recognition?.stop(); stopListeningUI(); }
+            else {
+                document.getElementById('spoken-text-container').classList.add('hidden');
+                document.getElementById('result-feedback').classList.add('hidden');
+                recognition?.start(); startListeningUI();
+            }
+        }
+        function startListeningUI() { 
+            state.isListening = true; 
+            document.getElementById('mic-ripple').classList.remove('opacity-0');
+            document.getElementById('mic-btn').classList.add('from-red-500', 'to-rose-600', 'scale-110'); 
+            document.getElementById('mic-btn').classList.remove('from-indigo-500', 'to-purple-600');
+        }
+        function stopListeningUI() { 
+            state.isListening = false; 
+            document.getElementById('mic-ripple').classList.add('opacity-0');
+            document.getElementById('mic-btn').classList.remove('from-red-500', 'to-rose-600', 'scale-110');
+            document.getElementById('mic-btn').classList.add('from-indigo-500', 'to-purple-600');
+        }
+        
+        function checkSpokenWord(transcript) {
+            const current = state.currentWords[state.currentIndex];
+            const targetWord = current.word.toLowerCase().replace(/[.,!?]/g, "");
+            const isCorrect = transcript === targetWord || transcript.includes(targetWord);
+            showFeedback(isCorrect, current);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            setTimeout(() => document.getElementById(id).classList.add('active'), 50);
+        }
+
+        function selectDifficulty(diff) {
+            state.difficulty = diff;
+            const b = document.getElementById('diff-badge');
+            b.innerText = diff === 'easy' ? '🌱 ระดับง่าย (Easy)' : diff === 'medium' ? '⭐ ระดับปานกลาง (Medium)' : '🔥 ระดับยาก (Hard)';
+            b.className = `inline-block mt-4 px-8 py-3 rounded-full text-white font-black text-xl md:text-2xl shadow-lg border-4 border-white/50 backdrop-blur-sm ${diff === 'easy' ? 'bg-teal-500' : diff === 'medium' ? 'bg-orange-500' : 'bg-rose-500'}`;
+            
+            // Render Premium Category Cards for 11 Categories
+            let catsHTML = '';
+            for(let cat in CAT_NAMES) {
+                let img = CAT_IMAGES[cat];
+                catsHTML += `
+                <div class="group relative bg-white rounded-3xl shadow-xl overflow-hidden hover:-translate-y-2 transition-all duration-300 hover:shadow-2xl border-4 border-white/80">
+                    <div class="h-48 w-full overflow-hidden relative">
+                        <img src="${img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${CAT_NAMES[cat]}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+                        <h3 class="absolute bottom-4 left-5 text-2xl lg:text-3xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-wide">${CAT_NAMES[cat]}</h3>
+                    </div>
+                    <div class="p-4 bg-slate-50">
+                        <div class="flex justify-between gap-2">
+                            <button onclick="startGame('learn', '${cat}')" class="flex-1 flex flex-col items-center justify-center bg-blue-100 text-blue-700 hover:bg-blue-500 hover:text-white py-2 rounded-2xl transition-all duration-300 shadow-sm border-2 border-blue-200 hover:border-blue-500">
+                                <i class="fas fa-book-open mb-1"></i> <span class="font-bold text-xs sm:text-sm">เรียนรู้</span>
+                            </button>
+                            <button onclick="startGame('quiz', '${cat}')" class="flex-1 flex flex-col items-center justify-center bg-purple-100 text-purple-700 hover:bg-purple-500 hover:text-white py-2 rounded-2xl transition-all duration-300 shadow-sm border-2 border-purple-200 hover:border-purple-500">
+                                <i class="fas fa-question-circle mb-1"></i> <span class="font-bold text-xs sm:text-sm">ทายคำ</span>
+                            </button>
+                            <button onclick="startGame('speak', '${cat}')" class="flex-1 flex flex-col items-center justify-center bg-rose-100 text-rose-700 hover:bg-rose-500 hover:text-white py-2 rounded-2xl transition-all duration-300 shadow-sm border-2 border-rose-200 hover:border-rose-500">
+                                <i class="fas fa-microphone mb-1"></i> <span class="font-bold text-xs sm:text-sm">ฝึกพูด</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            document.getElementById('categories-container').innerHTML = catsHTML;
+            showScreen('categories-screen');
+        }
+
+        function startGame(mode, cat) {
+            state.gameMode = mode; state.category = cat; state.currentIndex = 0; state.score = 0;
+            state.currentWords = generateQuestions(state.difficulty, cat);
+            if (recognition) recognition.stop();
+            showScreen('game-screen');
+            renderGameContent();
+        }
+
+        function renderGameContent() {
+            const w = state.currentWords[state.currentIndex];
+            document.getElementById('result-feedback').classList.add('hidden');
+            document.getElementById('feedback-success').classList.add('hidden');
+            document.getElementById('feedback-fail').classList.add('hidden');
+            document.getElementById('spoken-text-container').classList.add('hidden');
+            
+            document.getElementById('score-display').innerText = state.score;
+            document.getElementById('progress-bar').innerHTML = `<div class="bg-indigo-600 text-white font-black px-6 py-2 rounded-full border-[3px] border-indigo-200 shadow-lg text-lg tracking-wider">ข้อที่ ${state.currentIndex + 1} / ${state.currentWords.length}</div>`;
+
+            const mC = document.getElementById('media-container');
+            if (w.colorCode) {
+                let bg = w.colorCode;
+                if (bg === 'transparent' || bg === 'colorless') bg = 'repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 25% 50%) 50% / 30px 30px';
+                else if (bg === 'multicolor') bg = 'linear-gradient(45deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7)';
+                
+                mC.innerHTML = `<div class="w-48 h-48 md:w-64 md:h-64 rounded-full shadow-[inset_0_-15px_30px_rgba(0,0,0,0.3),0_20px_40px_rgba(0,0,0,0.15)] border-[10px] border-white mx-auto mb-6 transform transition-transform hover:scale-110 animate-float" style="background: ${bg}"></div>`;
+            } else if (w.isNumber) {
+                mC.innerHTML = `<div class="w-48 h-48 md:w-64 md:h-64 flex items-center justify-center rounded-[3rem] shadow-[inset_0_-10px_20px_rgba(0,0,0,0.1),0_20px_40px_rgba(0,0,0,0.2)] bg-gradient-to-br from-indigo-500 to-purple-600 border-[10px] border-white mx-auto mb-6 text-white font-black text-7xl md:text-8xl transform transition-transform hover:scale-110 animate-float">${w.rawNum}</div>`;
+            } else {
+                mC.innerHTML = `<div class="text-[130px] md:text-[180px] leading-none mb-6 drop-shadow-2xl transform transition-all duration-300 hover:scale-125 hover:rotate-6 animate-float">${w.emoji}</div>`;
+            }
+
+            ['learn', 'quiz', 'speak'].forEach(m => document.getElementById(`mode-${m}`).classList.add('hidden'));
+            document.getElementById('next-btn').classList.add('hidden');
+
+            if (state.gameMode === 'learn') {
+                document.getElementById('mode-learn').classList.remove('hidden');
+                document.getElementById('learn-word').innerText = w.word;
+                document.getElementById('learn-th').innerText = w.th;
+                document.getElementById('next-btn').classList.remove('hidden');
+                if(state.currentIndex === 0) setTimeout(playLearnAudio, 500);
+            } else if (state.gameMode === 'quiz') {
+                document.getElementById('mode-quiz').classList.remove('hidden');
+                
+                // Fetch 3 wrong answers for Multiple Choice
+                const others = state.currentWords.filter(x => x.id !== w.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+                state.options = [...others, w].sort(() => 0.5 - Math.random());
+                
+                const opts = document.getElementById('quiz-options');
+                opts.innerHTML = state.options.map(o => `
+                    <button onclick="handleQuizAnswer('${o.id}', this)" class="quiz-opt-btn w-full p-4 md:p-6 text-xl md:text-3xl font-black capitalize rounded-2xl transition-all duration-300 border-b-8 active:border-b-0 active:translate-y-2 bg-white border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-600 shadow-md">
+                        ${o.word}
+                    </button>
+                `).join('');
+            } else if (state.gameMode === 'speak') {
+                document.getElementById('mode-speak').classList.remove('hidden');
+                document.getElementById('speak-word').innerText = w.word;
+                document.getElementById('mic-btn').disabled = false;
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('next-btn-text').innerText = 'ข้าม (Skip)';
+            }
+            
+            if(state.gameMode !== 'speak') {
+                document.getElementById('next-btn-text').innerText = state.currentIndex < state.currentWords.length - 1 ? 'ต่อไป' : 'สรุปคะแนน';
+            }
+        }
+
+        function handleQuizAnswer(selId, btn) {
+            const correctId = state.currentWords[state.currentIndex].id;
+            const isCorrect = selId === correctId;
+            
+            if (isCorrect) {
+                document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                    b.disabled = true;
+                    b.classList.remove('active:border-b-0', 'active:translate-y-2', 'hover:bg-indigo-50');
+                    if (b.innerText.toLowerCase().trim() === state.currentWords[state.currentIndex].word.toLowerCase().trim()) {
+                        b.className = "quiz-opt-btn w-full p-4 md:p-6 text-xl md:text-3xl font-black capitalize rounded-2xl transition-all duration-300 border-b-8 bg-green-100 border-green-500 text-green-700 scale-[1.02] shadow-lg";
+                    } else {
+                        b.className = "quiz-opt-btn w-full p-4 md:p-6 text-xl md:text-3xl font-black capitalize rounded-2xl transition-all duration-300 border-b-4 bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                    }
+                });
+            } else {
+                // ตอบผิด: ปิดการใช้งานเฉพาะปุ่มที่ตอบผิด และเปลี่ยนสีให้รู้ว่าผิด (เพื่อให้กดปุ่มอื่นตอบใหม่ได้)
+                btn.disabled = true;
+                btn.className = "quiz-opt-btn w-full p-4 md:p-6 text-xl md:text-3xl font-black capitalize rounded-2xl transition-all duration-300 border-b-4 bg-rose-50 border-rose-300 text-rose-500 opacity-60 scale-95";
+            }
+            
+            showFeedback(isCorrect, state.currentWords[state.currentIndex]);
+        }
+
+        function showFeedback(isCorrect, w) {
+            document.getElementById('result-feedback').classList.remove('hidden');
+            if (isCorrect) {
+                // ซ่อนข้อความตอบผิด (หากมีการตอบผิดก่อนหน้านี้)
+                document.getElementById('feedback-fail').classList.add('hidden');
+                document.getElementById('feedback-fail').classList.remove('flex');
+
+                state.score++; 
+                document.getElementById('score-display').innerText = state.score;
+                document.getElementById('feedback-success').classList.remove('hidden');
+                document.getElementById('feedback-success').classList.add('flex');
+                document.getElementById('feedback-word').innerText = w.word;
+                document.getElementById('feedback-th').innerText = w.th;
+                speakTranslation(w);
+                
+                // แสดงปุ่มต่อไป
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('next-btn-text').innerText = state.currentIndex < state.currentWords.length - 1 ? 'ต่อไป' : 'สรุปคะแนน';
+            } else {
+                // ซ่อนข้อความสำเร็จ
+                document.getElementById('feedback-success').classList.add('hidden');
+                document.getElementById('feedback-success').classList.remove('flex');
+
+                document.getElementById('feedback-fail').classList.remove('hidden');
+                document.getElementById('feedback-fail').classList.add('flex');
+                
+                const failWords = ['พยายามอีกนิดนะ', 'ลองใหม่นะ', 'ฮึบๆ เอาใหม่', 'เกือบแล้ว!'];
+                speakText(failWords[Math.floor(Math.random()*failWords.length)], 'th-TH');
+                
+                // แสดงปุ่มข้าม (Skip) เพื่อให้สามารถกดถัดไปได้แม้ตอบผิด
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('next-btn-text').innerText = state.currentIndex < state.currentWords.length - 1 ? 'ข้าม (Skip)' : 'สรุปคะแนน';
+            }
+        }
+
+        function handleNext() {
+            if (state.currentIndex < state.currentWords.length - 1) { 
+                state.currentIndex++; 
+                renderGameContent(); 
+            } else {
+                showScreen('summary-screen');
+                if (state.gameMode !== 'learn') {
+                    document.getElementById('summary-score-container').classList.remove('hidden');
+                    document.getElementById('final-score').innerText = state.score;
+                    document.getElementById('total-score').innerText = state.currentWords.length;
+                }
+            }
+        }
+
+        window.onload = initSpeechRecognition;
+    </script>
+</body>
+</html>
